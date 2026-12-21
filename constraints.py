@@ -8,7 +8,7 @@ def is_feasible(point):
         return False
 
     for name, a, b, rhs in CONSTRAINTS:
-        if a * x1 + b * x2 > rhs:
+        if a * x1 + b * x2 > rhs + 1e-6:
             return False
 
     return True

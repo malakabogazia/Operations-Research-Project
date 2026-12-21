@@ -4,11 +4,15 @@ from data import CONSTRAINTS
 
 
 def draw_graph(corners, best):
-    # x1 values: 400 points from 0 to 120 (the horizontal axis)
-    x1 = np.linspace(0, 120, 400)
+        # Axis size depends on the user's numbers: 1.5 x the biggest corner
+    x_max = max(x for x, y in corners) * 1.5
+    y_max = max(y for x, y in corners) * 1.5
 
-    # Start very high; each line can only push it lower
-    upper = np.full_like(x1, 1000.0)
+    # x1 values: 400 points from 0 to x_max (the horizontal axis)
+    x1 = np.linspace(0, x_max, 400)
+
+    # Start at infinity; each line can only push it lower
+    upper = np.full_like(x1, np.inf)
 
     # Draw each constraint line: a*x1 + b*x2 = rhs  ->  x2 = (rhs - a*x1) / b
     for name, a, b, rhs in CONSTRAINTS:
@@ -29,8 +33,8 @@ def draw_graph(corners, best):
     plt.scatter(best[0], best[1], color="red", s=120, label=f"Optimal {best}")
 
     # Axes, title, save and show
-    plt.xlim(0, 120)
-    plt.ylim(0, 170)
+    plt.xlim(0, x_max)
+    plt.ylim(0, y_max)
     plt.xlabel("x1 (feddans of wheat)")
     plt.ylabel("x2 (feddans of corn)")
     plt.title("Feasible Region - Farm Profit Problem")
