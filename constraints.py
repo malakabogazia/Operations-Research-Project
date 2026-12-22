@@ -11,7 +11,8 @@ def is_feasible(point, constraints=None):
         return False
 
     for name, a, b, rhs in constraints:
-        if a * x1 + b * x2 > rhs + 1e-6:
+        # Corners are rounded to 6 decimals, so the allowed error grows with a and b
+        if a * x1 + b * x2 > rhs + 1e-6 * (1 + a + b):
             return False
 
     return True
