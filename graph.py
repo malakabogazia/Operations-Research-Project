@@ -1,10 +1,15 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from data import CONSTRAINTS
+from data import CONSTRAINTS, ask_user
 
 
-def draw_graph(corners, best):
-        # Axis size depends on the user's numbers: 1.5 x the biggest corner
+def draw_graph(corners, best, constraints=None, output=None):
+    # output=None: save graph.png and open the window (terminal version)
+    # output=file: only save the picture there (web version)
+    if constraints is None:
+        constraints = CONSTRAINTS
+
+    # Axis size depends on the user's numbers: 1.5 x the biggest corner
     x_max = max(x for x, y in corners) * 1.5
     y_max = max(y for x, y in corners) * 1.5
 
@@ -15,7 +20,7 @@ def draw_graph(corners, best):
     upper = np.full_like(x1, np.inf)
 
     # Draw each constraint line: a*x1 + b*x2 = rhs  ->  x2 = (rhs - a*x1) / b
-    for name, a, b, rhs in CONSTRAINTS:
+    for name, a, b, rhs in constraints:
         x2 = (rhs - a * x1) / b
         plt.plot(x1, x2, label=f"{name}: {a}x1 + {b}x2 = {rhs}")
         upper = np.minimum(upper, x2)
@@ -40,11 +45,16 @@ def draw_graph(corners, best):
     plt.title("Feasible Region - Farm Profit Problem")
     plt.legend()
     plt.grid(True)
-    plt.savefig("graph.png")
-    plt.show()
+    if output is None:
+        plt.savefig("graph.png")
+        plt.show()
+    else:
+        plt.savefig(output, format="png", dpi=150)
+        plt.close()
 
 
 if __name__ == "__main__":
+    ask_user()
     # Test values until person 4's corners function is ready
     corners = [(0, 0), (80, 0), (60, 40), (30, 70), (0, 80)]
     best = (60, 40)

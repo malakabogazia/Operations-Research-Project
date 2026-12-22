@@ -1,0 +1,123 @@
+{% macro field(name, label) %}
+<div class="field">
+  <label for="{{ name }}">{{ label }}</label>
+  <input id="{{ name }}" name="{{ name }}" value="{{ form[name] }}" inputmode="decimal" autocomplete="off"
+         {% if errors[name] %}aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>
+  {% if errors[name] %}<p class="field-error" id="{{ name }}-error">{{ errors[name] }}</p>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro x(i) %}<var>x</var><sub>{{ i }}</sub>{% endmacro %}
+
+{# 1x1 is written as x1, like in the textbook #}
+{% macro terms(a, b) %}{% if a != 1 %}{{ a|num }}{% endif %}{{ x(1) }} + {% if b != 1 %}{{ b|num }}{% endif %}{{ x(2) }}{% endmacro %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Farm Profit Maximization</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main class="card">
+  <header>
+    <h1>Farm Profit Maximization</h1>
+    <p>How many feddans of wheat ({{ x(1) }}) and corn ({{ x(2) }}) give the highest profit?
+       Solved with linear programming, using the graphical method.</p>
+  </header>
+
+  <form method="post" action="{{ url_for('index') }}#results" novalidate>
+    {% if message %}<p class="alert" role="alert">{{ message }}</p>{% endif %}
+
+    <div class="groups">
+      <fieldset>
+        <legend>Profit <span>EGP per feddan</span></legend>
+        <div class="fields two">
+          {{ field("profit_x1", "Wheat") }}
+          {{ field("profit_x2", "Corn") }}
+        </div>
+      </fieldset>
+      {% for name in names %}
+      <fieldset>
+        <legend>{{ name }} <span>a{{ x(1) }} + b{{ x(2) }} ≤ rhs</span></legend>
+        <div class="fields three">
+          {{ field(name ~ "_a", "Wheat (a)") }}
+          {{ field(name ~ "_b", "Corn (b)") }}
+          {{ field(name ~ "_rhs", "Available (rhs)") }}
+        </div>
+      </fieldset>
+      {% endfor %}
+    </div>
+
+    <div class="actions">
+      <button type="submit">Solve</button>
+      <a href="{{ url_for('index') }}">Reset to defaults</a>
+    </div>
+  </form>
+
+  {% if result %}
+  <section id="results" aria-label="Results">
+    <div class="answer">
+      <h2>Optimal solution</h2>
+      <dl>
+        <div class="main"><dt>Maximum profit</dt><dd>{{ result.max_profit|num(2) }} <small>EGP</small></dd></div>
+        <div><dt>Wheat ({{ x(1) }})</dt><dd>{{ result.best[0]|num }} <small>feddans</small></dd></div>
+        <div><dt>Corn ({{ x(2) }})</dt><dd>{{ result.best[1]|num }} <small>feddans</small></dd></div>
+      </dl>
+    </div>
+
+    {% if not result.check %}
+    <p class="check bad"><strong>linprog could not check this answer.</strong></p>
+    {% else %}
+    <p class="check {{ 'good' if result.check.matches else 'bad' }}">
+      <strong>{{ "linprog gives the same maximum profit" if result.check.matches else "linprog gives a different maximum profit" }}:</strong>
+      {{ x(1) }} = {{ result.check.x1|num }}, {{ x(2) }} = {{ result.check.x2|num }},
+      max profit = {{ result.check.z|num(2) }} EGP
+    </p>
+    {% endif %}
+
+    <div class="columns">
+      <div>
+        <h2>Model</h2>
+        <div class="model">
+          <p>Max Z = {{ terms(result.profit.x1, result.profit.x2) }}</p>
+          <p class="subject">Subject to</p>
+          <table>
+            {% for name, a, b, rhs in result.constraints %}
+            <tr><td>{{ terms(a, b) }} ≤ {{ rhs|num }}</td><th scope="row">{{ name }}</th></tr>
+            {% endfor %}
+            <tr><td>{{ x(1) }}, {{ x(2) }} ≥ 0</td><td></td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <h2>Corner points</h2>
+        <table class="corners">
+          <thead><tr><th scope="col">{{ x(1) }}</th><th scope="col">{{ x(2) }}</th><th scope="col">Z (EGP)</th></tr></thead>
+          <tbody>
+            {% for row in result.rows %}
+            <tr{% if row.best %} class="best"{% endif %}>
+              <td>{{ row.x1|num }}</td>
+              <td>{{ row.x2|num }}</td>
+              <td>{% if row.best %}<span class="tag">Optimal</span>{% endif %}{{ row.z|num(2) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <h2>Graph</h2>
+    <img src="data:image/png;base64,{{ result.graph }}" width="960" height="720"
+         alt="Constraint lines, shaded feasible region and corner points, with the optimal point ({{ result.best[0] }}, {{ result.best[1] }}) in red">
+  </section>
+  {% endif %}
+</main>
+</body>
+</html>

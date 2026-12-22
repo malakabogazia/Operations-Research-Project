@@ -1,13 +1,16 @@
-from data import CONSTRAINTS
+from data import CONSTRAINTS, ask_user
 
 
-def is_feasible(point):
+def is_feasible(point, constraints=None):
+    if constraints is None:
+        constraints = CONSTRAINTS
+
     x1, x2 = point
 
     if x1 < 0 or x2 < 0:
         return False
 
-    for name, a, b, rhs in CONSTRAINTS:
+    for name, a, b, rhs in constraints:
         if a * x1 + b * x2 > rhs + 1e-6:
             return False
 
@@ -15,6 +18,7 @@ def is_feasible(point):
 
 
 if __name__ == "__main__":
+    ask_user()
     # Test 1: Feasible point
     print("Test 1:", is_feasible((60, 40)))
 

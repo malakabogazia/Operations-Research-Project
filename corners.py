@@ -1,5 +1,5 @@
 from itertools import combinations
-from data import CONSTRAINTS
+from data import CONSTRAINTS, ask_user
 from constraints import is_feasible
 
 
@@ -25,12 +25,15 @@ def intersect(line1, line2):
     return (x1, x2)
 
 
-def find_corners():
+def find_corners(constraints=None):
     """
     Finds all feasible corner points by intersecting every pair of boundary lines
     (including x1 = 0 and x2 = 0) and keeping only those accepted by is_feasible().
     """
-    lines = list(CONSTRAINTS) + [
+    if constraints is None:
+        constraints = CONSTRAINTS
+
+    lines = list(constraints) + [
         ("x1=0", 1, 0, 0),
         ("x2=0", 0, 1, 0),
     ]
@@ -38,13 +41,14 @@ def find_corners():
     corners = []
     for line1, line2 in combinations(lines, 2):
         pt = intersect(line1, line2)
-        if pt is not None and is_feasible(pt) and pt not in corners:
+        if pt is not None and is_feasible(pt, constraints) and pt not in corners:
             corners.append(pt)
 
     return corners
 
 
 if __name__ == "__main__":
+    ask_user()
     print("Feasible corner points:")
     for point in find_corners():
         print(point)

@@ -40,6 +40,19 @@ x1, x2 >= 0
    python main.py
    ```
 
+## Run the web version
+1. Install the libraries:
+   ```
+   pip install -r requirements.txt
+   ```
+2. Start the app:
+   ```
+   python app.py
+   ```
+3. Open http://127.0.0.1:5000 in your browser
+
+The terminal version still works the same way: `python "Optimal Solution.py"`
+
 ## Notes
 - Don't type the numbers again in your file, import them from `data.py`
 - Put your tests under `if __name__ == "__main__":` so they don't run when another file imports yours
